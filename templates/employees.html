@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Онлайн-каталог сотрудников</title>
+</head>
+<body>
+
+    <h1>Онлайн-каталог сотрудников</h1>
+
+    <h2>Поиск сотрудников</h2>
+
+    <form method="GET" action="/employees">
+        <input
+            type="text"
+            name="search"
+            placeholder="Введите ФИО сотрудника"
+            value="{{ search }}"
+        >
+        <button type="submit">Найти</button>
+        <a href="/employees">Сбросить</a>
+    </form>
+
+    <h2>Список сотрудников</h2>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>
+                    <a href="/employees?sort=id&order={{ 'desc' if sort_field == 'id' and sort_order == 'asc' else 'asc' }}">
+                        ID
+                    </a>
+                </th>
+
+                <th>
+                    <a href="/employees?sort=full_name&order={{ 'desc' if sort_field == 'full_name' and sort_order == 'asc' else 'asc' }}">
+                        ФИО
+                    </a>
+                </th>
+
+                <th>
+                    <a href="/employees?sort=position&order={{ 'desc' if sort_field == 'position' and sort_order == 'asc' else 'asc' }}">
+                        Должность
+                    </a>
+                </th>
+
+                <th>
+                    <a href="/employees?sort=hire_date&order={{ 'desc' if sort_field == 'hire_date' and sort_order == 'asc' else 'asc' }}">
+                        Дата приёма
+                    </a>
+                </th>
+
+                <th>
+                    <a href="/employees?sort=salary&order={{ 'desc' if sort_field == 'salary' and sort_order == 'asc' else 'asc' }}">
+                        Зарплата
+                    </a>
+                </th>
+
+                <th>
+                    <a href="/employees?sort=manager_id&order={{ 'desc' if sort_field == 'manager_id' and sort_order == 'asc' else 'asc' }}">
+                        Начальник
+                    </a>
+                </th>
+
+                <th>Изменить начальника</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for employee in employees %}
+            <tr>
+                <td>{{ employee.id }}</td>
+                <td>{{ employee.full_name }}</td>
+                <td>{{ employee.position }}</td>
+                <td>{{ employee.hire_date }}</td>
+                <td>{{ employee.salary }}</td>
+
+                <td>
+                    {% if employee.manager %}
+                        {{ employee.manager.full_name }}
+                    {% else %}
+                        Не назначен
+                    {% endif %}
+                </td>
+
+                <td>
+                    <form
+                        method="POST"
+                        action="/change_manager/{{ employee.id }}"
+                    >
+                        <select name="manager_id">
+                            <option value="">Без начальника</option>
+
+                            {% for person in employees %}
+                                {% if person.id != employee.id %}
+                                <option
+                                    value="{{ person.id }}"
+                                    {% if employee.manager_id == person.id %}selected{% endif %}
+                                >
+                                    {{ person.full_name }}
+                                </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+
+                        <button type="submit">Сохранить</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">Сотрудники не найдены.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
