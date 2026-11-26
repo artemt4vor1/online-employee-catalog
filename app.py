@@ -136,6 +136,15 @@ def change_manager(employee_id):
             if new_manager_id == employee_id:
                 return "Сотрудник не может быть начальником самому себе.", 400
 
+            # Проверяем отсутствие циклических связей
+            current_manager = manager
+
+            while current_manager is not None:
+                if current_manager.id == employee_id:
+                    return "Нельзя создать циклическую связь начальник-подчинённый.", 400
+
+                current_manager = current_manager.manager
+
         # Прямое обновление записи в базе данных
         statement = (
             update(Employee)
